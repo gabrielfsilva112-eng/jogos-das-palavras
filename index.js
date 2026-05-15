@@ -6,6 +6,7 @@
     const resetBtn        = document.getElementById('reset-btn');
     const triedLetters    = document.getElementById('tried-letters');
     const resultOverlay   = document.getElementById('result-overlay');
+    const inputDificuldade = document.getElementById('input-dificuldade')
 
     const URL_API = 'https://api-palavras-8ptt.onrender.com/';
 
@@ -148,7 +149,8 @@
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nickname })
+                body: JSON.stringify({ nickname: nickname, nivel: inputDificuldade.value })
+
             });
             const data = await response.json();
 
