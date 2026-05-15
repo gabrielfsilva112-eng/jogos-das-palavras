@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo das Palavras</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <!-- Partículas de fundo -->
+    <div class="bg-particles" id="bg-particles"></div>
+
+    <!-- Overlay de resultado -->
+    <div class="result-overlay" id="result-overlay"></div>
+
+    <div class="container">
+
+        <!-- Tela Inicial -->
+        <div id="setup-container">
+            <div class="logo-area">
+                <div class="logo-icon">✦</div>
+                <h1 class="game-title">Jogo das<br>Palavras</h1>
+                <p class="subtitle">Descubra a palavra oculta letra por letra</p>
+            </div>
+            <div class="input-wrapper">
+                <input 
+                    onkeydown="iniciarJogo(event)" 
+                    type="text" 
+                    id="nickname-input" 
+                    placeholder="Seu nickname..."
+                    autocomplete="off"
+                >
+                <span class="input-hint">pressione Enter para começar</span>
+            </div>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div id="game-container" class="hidden">
+
+            <div class="game-header">
+                <div class="player-badge">
+                    <span class="player-icon">◈</span>
+                    <span id="player-display"></span>
+                </div>
+                <div class="lives-display" id="lives-display">
+                    <span class="life" id="life-1">♥</span>
+                    <span class="life" id="life-2">♥</span>
+                    <span class="life" id="life-3">♥</span>
+                    <span class="life" id="life-4">♥</span>
+                </div>
+            </div>
+
+            <!-- Exibe as letras -->
+            <div id="word-display" class="word-slots"></div>
+
+            <!-- Dica -->
+            <div class="hint-area">
+                <span class="hint-label">Dica:</span>
+                <span id="hint-text"></span>
+            </div>
+
+            <!-- Letras já tentadas -->
+            <div class="tried-letters-area">
+                <p class="tried-label">Tentativas:</p>
+                <div id="tried-letters" class="tried-letters"></div>
+            </div>
+
+            <!-- Input de letra -->
+            <div class="letter-input-area">
+                <input 
+                    onkeydown="tentarLetra(event)" 
+                    type="text" 
+                    id="letter-input" 
+                    maxlength="1" 
+                    placeholder="?"
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Mensagem de status -->
+            <div id="game-message" class="game-message hidden"></div>
+
+            <!-- Boneco do jogo -->
+            <div class="hangman-area">
+                <svg id="hangman-svg" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Forca -->
+                    <line x1="10" y1="125" x2="110" y2="125" class="hm-structure"/>
+                    <line x1="35" y1="125" x2="35" y2="10" class="hm-structure"/>
+                    <line x1="35" y1="10" x2="75" y2="10" class="hm-structure"/>
+                    <line x1="75" y1="10" x2="75" y2="28" class="hm-structure"/>
+                    <!-- Corpo (aparece progressivamente) -->
+                    <circle id="hm-head" cx="75" cy="38" r="10" class="hm-body hm-hidden"/>
+                    <line id="hm-body" x1="75" y1="48" x2="75" y2="85" class="hm-body hm-hidden"/>
+                    <line id="hm-arm-l" x1="75" y1="58" x2="55" y2="72" class="hm-body hm-hidden"/>
+                    <line id="hm-arm-r" x1="75" y1="58" x2="95" y2="72" class="hm-body hm-hidden"/>
+                    <line id="hm-leg-l" x1="75" y1="85" x2="58" y2="105" class="hm-body hm-hidden"/>
+                    <line id="hm-leg-r" x1="75" y1="85" x2="92" y2="105" class="hm-body hm-hidden"/>
+                </svg>
+            </div>
+
+            <button onclick="reiniciarJogo()" id="reset-btn" class="hidden reset-btn">
+                ↺ Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+    <div class="developer-credit">
+        Desenvolvido por Gabriel Sampaio
+    </div>  
+
+</body>
+</html>

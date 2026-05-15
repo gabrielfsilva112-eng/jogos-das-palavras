@@ -1,0 +1,437 @@
+    /* ─── Reset & Base ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --bg: #0d0d12;
+        --surface: #16161e;
+        --surface2: #1e1e2a;
+        --border: rgba(255,255,255,0.07);
+        --accent: #e8c547;
+        --accent2: #f07850;
+        --text: #f0ede8;
+        --text-muted: #7a7a8e;
+        --success: #4ecb71;
+        --danger: #e84747;
+        --life-color: #e84747;
+        --radius: 16px;
+        --font-display: 'Bebas Neue', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+body {
+    font-family: var(--font-body);
+    background:
+        radial-gradient(circle at top, #1b1b26 0%, #0d0d12 70%);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    transition: background 1s ease;
+}
+
+body.win-state {
+    background:
+        radial-gradient(circle at top, #1d4d2c 0%, #071a0e 75%);
+}
+
+body.lose-state {
+    background:
+        radial-gradient(circle at top, #5a1c1c 0%, #1a0707 75%);
+}
+    /* ─── Background Particles ────────────────────────────── */
+    .bg-particles {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .particle {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+        animation: float-up linear infinite;
+    }
+
+    @keyframes float-up {
+        0%   { transform: translateY(0) scale(1); opacity: 0; }
+        10%  { opacity: 0.6; }
+        90%  { opacity: 0.2; }
+        100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+    }
+
+    /* ─── Result Overlay ──────────────────────────────────── */
+    .result-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        transition: opacity 1.5s ease;
+    }
+
+    .result-overlay.win  { background: radial-gradient(ellipse at center, rgba(78,203,113,0.15) 0%, transparent 70%); opacity: 1; }
+    .result-overlay.lose { background: radial-gradient(ellipse at center, rgba(232,71,71,0.15) 0%, transparent 70%); opacity: 1; }
+
+    /* ─── Container ───────────────────────────────────────── */
+    .container {
+        position: relative;
+        z-index: 10;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        width: min(460px, 95vw);
+        box-shadow:
+            0 0 0 1px rgba(255,255,255,0.03),
+            0 30px 80px rgba(0,0,0,0.6),
+            0 0 80px rgba(232,197,71,0.04);
+        animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes pop-in {
+        from { opacity: 0; transform: scale(0.92) translateY(20px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ─── Setup Screen ────────────────────────────────────── */
+    .logo-area { text-align: center; margin-bottom: 2rem; }
+
+    .logo-icon {
+        font-size: 2.5rem;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.5rem;
+        animation: spin-slow 8s linear infinite;
+    }
+
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+    }
+
+    .game-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.8rem, 8vw, 3.8rem);
+        line-height: 0.95;
+        letter-spacing: 2px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+    }
+
+    .input-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .input-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    /* ─── Inputs ──────────────────────────────────────────── */
+    input {
+        width: 100%;
+        padding: 14px 18px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 1rem;
+        font-family: var(--font-body);
+        font-weight: 400;
+        color: var(--text);
+        outline: none;
+        transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input::placeholder { color: var(--text-muted); }
+    input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(232,197,71,0.12);
+    }
+
+    /* ─── Hidden ──────────────────────────────────────────── */
+    .hidden { display: none !important; }
+
+    /* ─── Game Header ─────────────────────────────────────── */
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .player-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 50px;
+        padding: 6px 14px;
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+
+    .player-icon { color: var(--accent); font-size: 1rem; }
+
+    .lives-display { display: flex; gap: 5px; }
+
+    .life {
+        font-size: 1.2rem;
+        color: var(--life-color);
+        transition: all var(--transition);
+        display: inline-block;
+    }
+
+    .life.lost {
+        color: var(--surface2);
+        transform: scale(0.8);
+        filter: grayscale(1);
+    }
+
+    /* ─── Word Slots ──────────────────────────────────────── */
+    .word-slots {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 1.5rem 0;
+        min-height: 60px;
+        align-items: flex-end;
+    }
+
+    .letter-slot {
+        width: 36px;
+        height: 50px;
+        border-bottom: 3px solid var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        color: var(--text);
+        letter-spacing: 1px;
+        position: relative;
+        transition: transform 0.3s ease;
+    }
+
+    .letter-slot.revealed {
+        animation: bounce-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes bounce-in {
+        0%   { transform: scale(0) rotateY(90deg); }
+        60%  { transform: scale(1.1) rotateY(-5deg); }
+        100% { transform: scale(1) rotateY(0); }
+    }
+
+    /* ─── Tried Letters ───────────────────────────────────── */
+    .tried-letters-area {
+        margin: 0.5rem 0 1rem;
+        min-height: 36px;
+    }
+
+    .tried-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+    }
+
+    .tried-letters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .tried-chip {
+        padding: 3px 9px;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        font-family: var(--font-display);
+        letter-spacing: 1px;
+        animation: chip-in 0.25s ease both;
+    }
+
+    @keyframes chip-in {
+        from { transform: scale(0); opacity: 0; }
+        to   { transform: scale(1); opacity: 1; }
+    }
+
+    .tried-chip.hit  { background: rgba(78,203,113,0.15); color: var(--success); border: 1px solid rgba(78,203,113,0.3); }
+    .tried-chip.miss { background: rgba(232,71,71,0.12); color: var(--danger); border: 1px solid rgba(232,71,71,0.25); }
+
+    /* ─── Letter Input Area ───────────────────────────────── */
+    .letter-input-area {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .letter-input-area input {
+        width: 70px;
+        height: 70px;
+        text-align: center;
+        font-size: 1.8rem;
+        font-family: var(--font-display);
+        border-radius: 14px;
+        letter-spacing: 2px;
+        padding: 0;
+    }
+
+    /* ─── Game Message ────────────────────────────────────── */
+    .game-message {
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: var(--radius);
+        margin: 0.5rem 0 1rem;
+        animation: slide-up 0.4s ease both;
+        white-space: pre-line;
+    }
+
+    @keyframes slide-up {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-message.win-msg  { background: rgba(78,203,113,0.12); color: var(--success); border: 1px solid rgba(78,203,113,0.3); }
+    .game-message.lose-msg { background: rgba(232,71,71,0.12); color: var(--danger); border: 1px solid rgba(232,71,71,0.3); }
+
+    /* ─── Hangman SVG ─────────────────────────────────────── */
+    .hangman-area {
+        display: flex;
+        justify-content: center;
+        margin: 0.5rem 0;
+    }
+
+    #hangman-svg {
+        width: 100px;
+        height: 100px;
+    }
+
+    .hm-structure {
+        stroke: var(--surface2);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+
+    .hm-body {
+        stroke: var(--accent2);
+        stroke-width: 3;
+        stroke-linecap: round;
+        fill: none;
+        transition: opacity 0.4s ease;
+    }
+
+    .hm-body.hm-hidden { opacity: 0; }
+    .hm-body.hm-visible { opacity: 1; animation: draw-in 0.4s ease both; }
+
+    @keyframes draw-in {
+        from { stroke-dashoffset: 100; opacity: 0; }
+        to   { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    /* ─── Reset Button ────────────────────────────────────── */
+    .reset-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+        color: #0d0d12;
+        border: none;
+        border-radius: var(--radius);
+        cursor: pointer;
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        letter-spacing: 2px;
+        transition: all var(--transition);
+        margin-top: 0.5rem;
+    }
+
+    .reset-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(232,197,71,0.3);
+    }
+
+    .reset-btn:active { transform: translateY(0); }
+
+    /* ─── Shake animation (error) ─────────────────────────── */
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%       { transform: translateX(-8px); }
+        40%       { transform: translateX(8px); }
+        60%       { transform: translateX(-5px); }
+        80%       { transform: translateX(5px); }
+    }
+
+    .shake { animation: shake 0.4s ease both; }
+
+    /* ─── Confetti ────────────────────────────────────────── */
+    .confetti-piece {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        pointer-events: none;
+        z-index: 999;
+        animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+        0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ─── Créditos ───────────────────────────────────────── */
+.developer-credit {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    opacity: 0.7;
+    z-index: 20;
+    font-weight: 300;
+    pointer-events: none;
+}
+
+/* ─── Hint / Dica ───────────────────────────────────── */
+.hint-area {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.hint-label {
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 4px;
+}
